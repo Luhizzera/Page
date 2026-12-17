@@ -5,6 +5,7 @@ import { generateTerrain } from './terrain.js'
 import { generateBars } from './bars.js'
 import { generateLayers } from './layers.js'
 import { generateRest } from './rest.js'
+import { generateGeneTree } from './genetree.js'
 
 /**
  * Registro de formas: nome → gerador + enquadramento de câmera.
@@ -19,6 +20,7 @@ export const SHAPES = {
   terrain: { generate: generateTerrain, camera: { position: [5.6, 4.4, 6.8], target: [0, -0.4, 0] } },
   bars: { generate: generateBars, camera: { position: [3.2, 1.9, 8.0], target: [0, -0.1, 0] } },
   layers: { generate: generateLayers, camera: { position: [5.6, 3.6, 5.8], target: [0, 0, 0] } },
+  genetree: { generate: generateGeneTree, camera: { position: [0.4, 6.6, 8.8], target: [0, -0.4, 0] } },
   rest: { generate: generateRest, camera: { position: [0, 0.4, 7.5], target: [0, 0.4, 0] } },
 }
 

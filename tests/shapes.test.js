@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { SHAPES, buildShapes } from '../src/three/shapes/index.js'
 import { potentialFlowVelocity, integrateStreamline } from '../src/three/shapes/flow.js'
 import { createRng } from '../src/three/shapes/random.js'
+import { buildGeneTree } from '../src/three/shapes/genetree.js'
 import { sceneStates } from '../src/data/projects.js'
 
 const COUNT = 24 ** 3
@@ -31,7 +32,7 @@ describe('contrato dos geradores de forma', () => {
 
   it('a sequência da página só usa formas registradas', () => {
     expect(() => buildShapes(sceneStates, 64)).not.toThrow()
-    expect(sceneStates).toHaveLength(6) // = MAX_STATES do ParticleField
+    expect(sceneStates).toHaveLength(7) // = MAX_STATES do ParticleField
   })
 
   it('forma desconhecida falha com mensagem clara', () => {
@@ -63,5 +64,36 @@ describe('escoamento potencial em torno da esfera', () => {
     const minR = Math.min(...line.map(([x, y, z]) => Math.hypot(x, y, z)))
     expect(minR).toBeGreaterThan(a * 0.98)
     expect(line.at(-1)[0]).toBeGreaterThan(3) // e chegam do outro lado
+  })
+})
+
+describe('árvore genética radial (EtherRise)', () => {
+  const tree = buildGeneTree(createRng(7))
+
+  it('todo nó, exceto a gênese, aponta para um pai criado antes dele', () => {
+    expect(tree[0].parent).toBe(-1)
+    tree.slice(1).forEach((n, i) => {
+      expect(n.parent).toBeGreaterThanOrEqual(0)
+      expect(n.parent).toBeLessThan(i + 1) // ordem topológica: o layout depende disso
+      expect(n.depth).toBe(tree[n.parent].depth + 1)
+    })
+  })
+
+  it('respeita o limite de nós e de gerações', () => {
+    expect(tree.length).toBeLessThanOrEqual(144)
+    expect(Math.max(...tree.map((n) => n.depth))).toBeLessThanOrEqual(6)
+  })
+
+  it('cada geração fica no seu anel (raio = profundidade × anel)', () => {
+    for (const n of tree) expect(Math.hypot(n.x, n.z)).toBeCloseTo(n.depth * 0.5, 9)
+  })
+
+  it('o ângulo do filho fica dentro da fatia do pai: irmãos não se cruzam', () => {
+    // Para cada pai, os ângulos dos filhos estão em ordem crescente.
+    const byParent = new Map()
+    tree.slice(1).forEach((n) => byParent.set(n.parent, [...(byParent.get(n.parent) ?? []), n.angle]))
+    for (const angles of byParent.values()) {
+      expect([...angles].sort((a, b) => a - b)).toEqual(angles)
+    }
   })
 })
