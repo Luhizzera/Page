@@ -7,8 +7,9 @@ uniform vec3 uWarm;
 varying float vScalar;
 varying float vAlpha;
 
-// Mapa de cores divergente que passa pela TINTA no meio (não pelo branco,
-// como o "cool to warm" do ParaView), porque o fundo aqui é claro.
+// Mapa de cores divergente que passa pela TINTA no meio. No tema escuro a
+// tinta é clara, então o mapa vira o "cool to warm" clássico do ParaView
+// (azul → quase branco → vermelho), que tem bom contraste sobre fundo escuro.
 vec3 colormap(float s) {
   return s < 0.5 ? mix(uCool, uInk, s * 2.0) : mix(uInk, uWarm, (s - 0.5) * 2.0);
 }

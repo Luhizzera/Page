@@ -8,7 +8,7 @@
 
 html {
   background: var(--paper);
-  color: var(--ink);
+  color: var(--ink-soft);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -31,12 +31,34 @@ body::before {
     linear-gradient(var(--rule) 1px, transparent 1px),
     linear-gradient(90deg, var(--rule) 1px, transparent 1px);
   background-size: 64px 64px;
-  opacity: 0.35;
-  mask-image: radial-gradient(ellipse at 60% 45%, #000 20%, transparent 75%);
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse at 60% 45%, #000 10%, transparent 70%);
+}
+
+/* Vinheta: escurece as bordas e dá profundidade à cena (fica atrás do canvas). */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(ellipse 70% 60% at 62% 42%, rgb(79 111 255 / 0.07), transparent 70%),
+    radial-gradient(ellipse at 50% 50%, var(--paper) 40%, var(--paper-deep) 100%);
+}
+
+h1,
+h2 {
+  color: var(--ink);
+}
+
+::selection {
+  background: rgb(255 74 92 / 0.35);
+  color: var(--ink);
 }
 
 a {
   color: inherit;
+  transition: color 0.25s var(--ease-out);
 }
 
 :focus-visible {

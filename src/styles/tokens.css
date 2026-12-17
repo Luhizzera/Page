@@ -2,16 +2,25 @@
  * Tokens de design. Qualquer cor ou fonte usada na página vem daqui.
  * As três cores do mapa (cool / ink / warm) também alimentam o shader:
  * src/App.vue lê estas variáveis e passa para o Experience.
+ *
+ * Tema escuro: "tela de pós-processamento" (fundo grafite azulado, não preto
+ * puro). Preto #000 com texto branco puro cansa a vista e achata a
+ * profundidade; um fundo levemente azulado deixa as partículas respirarem.
  */
 :root {
+  color-scheme: dark;
+
   /* Cor */
-  --paper: #e6eaed;        /* fundo: papel de plotagem, cinza-azulado frio */
-  --paper-raised: #f3f5f7; /* painéis sobre a cena */
-  --ink: #14202b;          /* texto e centro do mapa de cores */
-  --graphite: #56636e;     /* texto secundário */
-  --rule: #c3ccd3;         /* eixos, divisórias */
-  --cool: #2f4bc4;         /* mínimo do mapa de cores (azul) */
-  --warm: #c2182b;         /* máximo do mapa de cores (vermelho) */
+  --paper: #0b0f14;        /* fundo */
+  --paper-deep: #06080b;   /* borda da vinheta */
+  --paper-raised: #121922; /* painéis sobre a cena */
+  --ink: #e4e9ee;          /* títulos e centro do mapa de cores */
+  --ink-soft: #b9c3cc;     /* texto corrido (menos contraste que título) */
+  --graphite: #7d8a97;     /* texto secundário, rótulos */
+  --rule: #223040;         /* eixos, divisórias */
+  --hairline: rgb(228 233 238 / 0.08); /* bordas finas de painéis */
+  --cool: #4f6fff;         /* mínimo do mapa de cores (azul) */
+  --warm: #ff4a5c;         /* máximo do mapa de cores (vermelho) */
 
   /* Tipografia */
   --font-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
@@ -26,8 +35,12 @@
   --step-3: clamp(2.75rem, 1.6rem + 5vw, 5.25rem);
   --step-4: clamp(3.5rem, 1.5rem + 10vw, 10.5rem);
 
+  /* Movimento */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* Layout */
   --axis-w: 5.5rem; /* largura do eixo t à esquerda (desktop) */
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --panel-w: 34rem;
+  --radius: 6px;
 }
