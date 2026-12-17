@@ -3,6 +3,8 @@ name: Deploy no GitHub Pages
 on:
   push:
     branches: [main]
+  # Em PR roda só o build (testes + vite build). O deploy fica restrito à main.
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -10,17 +12,20 @@ permissions:
   pages: write
   id-token: write
 
-# Um deploy por vez; um novo push cancela o que estiver na fila.
+# Um deploy por vez por ref; um novo push cancela o que estiver na fila.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+# A política do repositório exige actions fixadas pelo SHA completo do commit.
+# Tags como @v4 são mutáveis: quem controla a action pode movê-las para outro
+# código. O comentário ao lado de cada SHA registra a versão, para atualizar.
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -28,11 +33,13 @@ jobs:
       # Testes antes do build: uma forma com NaN não chega a produção.
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -40,4 +47,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

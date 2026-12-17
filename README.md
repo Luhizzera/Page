@@ -102,5 +102,7 @@ Os repositórios privados ficam de fora de propósito, porque esta página é p�
 ## Deploy
 
 `.github/workflows/deploy.yml` roda os testes, gera o build e publica no GitHub
-Pages a cada push na `main`. Para ativar: **Settings → Pages → Source: GitHub
+Pages a cada push na `main`. Em pull requests roda só o build, sem deploy.
+As actions são fixadas pelo SHA completo do commit, uma exigência da política do
+repositório. Para atualizar uma action, troque o SHA e o comentário de versão juntos. Para ativar: **Settings → Pages → Source: GitHub
 Actions**. O `base: './'` do Vite faz o build funcionar em qualquer subcaminho.
