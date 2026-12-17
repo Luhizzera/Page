@@ -18,7 +18,7 @@ import { profile } from '../data/projects.js'
     <footer class="colophon">
       <p class="label">Esta página</p>
       <p>
-        Vue 3, Three.js com shaders próprios e GSAP ScrollTrigger. Até 39 mil partículas, 6 estados pré-calculados e o morph
+        Vue 3, Three.js com shaders próprios e GSAP ScrollTrigger. Até 39 mil partículas, 7 estados pré-calculados e o morph
         inteiro na GPU, em um único draw call. As linhas de corrente da fig. 1 são escoamento potencial real, integrado com RK4.
       </p>
       <a href="https://github.com/Luhizzera/Page" target="_blank" rel="noopener">Código desta página ↗</a>

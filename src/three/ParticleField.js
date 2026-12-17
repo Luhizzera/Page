@@ -12,7 +12,7 @@ import noiseSrc from './shaders/noise.glsl?raw'
 import { buildShapes } from './shapes/index.js'
 import { createRng } from './shapes/random.js'
 
-export const MAX_STATES = 6 // = quantidade de atributos aS* no vertex shader
+export const MAX_STATES = 7 // = quantidade de atributos aS* no vertex shader
 
 /**
  * Quantidade de partículas por dispositivo. Sempre um cubo perfeito,
