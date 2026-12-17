@@ -1,0 +1,33 @@
+/*
+ * Tokens de design. Qualquer cor ou fonte usada na página vem daqui.
+ * As três cores do mapa (cool / ink / warm) também alimentam o shader:
+ * src/App.vue lê estas variáveis e passa para o Experience.
+ */
+:root {
+  /* Cor */
+  --paper: #e6eaed;        /* fundo: papel de plotagem, cinza-azulado frio */
+  --paper-raised: #f3f5f7; /* painéis sobre a cena */
+  --ink: #14202b;          /* texto e centro do mapa de cores */
+  --graphite: #56636e;     /* texto secundário */
+  --rule: #c3ccd3;         /* eixos, divisórias */
+  --cool: #2f4bc4;         /* mínimo do mapa de cores (azul) */
+  --warm: #c2182b;         /* máximo do mapa de cores (vermelho) */
+
+  /* Tipografia */
+  --font-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --font-body: 'Source Serif 4 Variable', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Escala tipográfica (razão ~1.333, fluida nos extremos) */
+  --step--1: 0.8125rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.375rem;
+  --step-2: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  --step-3: clamp(2.75rem, 1.6rem + 5vw, 5.25rem);
+  --step-4: clamp(3.5rem, 1.5rem + 10vw, 10.5rem);
+
+  /* Layout */
+  --axis-w: 5.5rem; /* largura do eixo t à esquerda (desktop) */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --panel-w: 34rem;
+}
