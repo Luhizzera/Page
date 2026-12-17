@@ -6,7 +6,7 @@ import { profile } from '../data/projects.js'
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__inner">
       <p class="label" data-reveal>{{ profile.handle }} — {{ profile.role }}</p>
-      <h1 id="hero-title" class="hero__title" tabindex="-1" data-reveal>Do solver<br />ao campo.</h1>
+      <h1 id="hero-title" class="hero__title" tabindex="-1" data-reveal>Do solver<br /><span class="hero__title-alt">ao campo.</span></h1>
       <p class="hero__lede" data-reveal>
         Construo sistemas inteiros: o núcleo numérico em C++, a API, o banco de dados e a tela que alguém usa todo dia.
         Cada projeto abaixo é um estado desta mesma simulação. Role a página para avançar o tempo.
@@ -38,21 +38,44 @@ import { profile } from '../data/projects.js'
   font-family: var(--font-display);
   font-size: var(--step-4);
   font-stretch: 62%;
-  font-weight: 800;
-  line-height: 0.84;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
   text-transform: uppercase;
+}
+
+/* Segunda linha em contorno: mesmo peso visual, menos massa de tinta. */
+.hero__title-alt {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+
+@supports not (-webkit-text-stroke: 1px black) {
+  .hero__title-alt {
+    color: var(--ink);
+  }
 }
 
 .hero__lede {
   max-width: 34rem;
   margin: 0;
   font-size: var(--step-1);
-  line-height: 1.45;
+  line-height: 1.5;
+  font-weight: 350;
 }
 
 .hero__meta {
-  margin-top: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.hero__meta::before {
+  content: '';
+  width: 2rem;
+  height: 1px;
+  background: var(--warm);
 }
 
 .hero__fig {
@@ -70,8 +93,9 @@ import { profile } from '../data/projects.js'
   .hero__inner {
     padding: 1.25rem;
     margin: -1.25rem;
-    background: color-mix(in srgb, var(--paper) 72%, transparent);
-    backdrop-filter: blur(3px);
+    background: color-mix(in srgb, var(--paper) 68%, transparent);
+    backdrop-filter: blur(6px);
+    border-radius: var(--radius);
   }
   .hero__fig {
     display: none;

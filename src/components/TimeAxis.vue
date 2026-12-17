@@ -83,7 +83,7 @@ defineExpose({ update })
   position: relative;
   flex: 1;
   container-type: size; /* habilita a unidade cqh no marcador */
-  border-left: 1px solid var(--ink);
+  border-left: 1px solid var(--rule);
 }
 
 .axis__marker {
@@ -94,6 +94,7 @@ defineExpose({ update })
   height: 9px;
   border-radius: 50%;
   background: var(--warm);
+  box-shadow: 0 0 0 3px rgb(255 74 92 / 0.18), 0 0 12px rgb(255 74 92 / 0.55);
   will-change: transform;
 }
 
@@ -126,6 +127,13 @@ defineExpose({ update })
   content: '';
   width: 10px;
   height: 1px;
+  background: var(--graphite);
+  transition: width 0.25s var(--ease-out), background-color 0.25s;
+}
+
+.axis__tick:hover::before,
+.axis__tick:focus-visible::before {
+  width: 16px;
   background: var(--ink);
 }
 
@@ -137,7 +145,7 @@ defineExpose({ update })
   white-space: nowrap;
   opacity: 0;
   transform: translateX(-4px);
-  transition: opacity 0.2s, transform 0.2s;
+  transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
 }
 
 .axis__tick:hover .axis__label,
@@ -160,13 +168,13 @@ defineExpose({ update })
     position: fixed;
     z-index: 10;
     inset: 0 0 auto 0;
-    height: 3px;
+    height: 2px;
     background: var(--rule);
   }
   .progressbar span {
     display: block;
     height: 100%;
-    background: var(--warm);
+    background: linear-gradient(90deg, var(--cool), var(--warm));
     transform-origin: left;
     transform: scaleX(0);
   }

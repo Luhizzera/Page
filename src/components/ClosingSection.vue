@@ -46,32 +46,40 @@ import { profile } from '../data/projects.js'
   font-family: var(--font-display);
   font-size: var(--step-3);
   font-stretch: 62%;
-  font-weight: 800;
-  line-height: 0.9;
+  font-weight: 700;
+  line-height: 0.92;
   text-transform: uppercase;
 }
 
 .closing__text {
   max-width: 32rem;
   font-size: var(--step-1);
-  line-height: 1.45;
+  line-height: 1.5;
+  font-weight: 350;
 }
 
 .closing__cta {
   display: inline-block;
   margin-top: 0.5rem;
-  padding: 0.85rem 1.25rem;
-  background: var(--ink);
-  color: var(--paper);
+  padding: 0.9rem 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.03);
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: var(--step-0);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.2s;
+  transition:
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out);
 }
 
 .closing__cta:hover {
+  border-color: var(--warm);
   background: var(--warm);
+  color: #fff;
 }
 
 .colophon {
@@ -80,7 +88,7 @@ import { profile } from '../data/projects.js'
   gap: 1.5rem;
   align-items: baseline;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--hairline);
   font-size: 0.9rem;
   color: var(--graphite);
 }

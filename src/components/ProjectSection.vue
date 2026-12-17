@@ -81,10 +81,31 @@ const detailsOpen = ref(false)
 .project__panel {
   align-self: center;
   max-width: var(--panel-w);
-  padding: clamp(1.25rem, 2.5vw, 2rem);
-  background: color-mix(in srgb, var(--paper-raised) 82%, transparent);
-  backdrop-filter: blur(6px);
-  border-top: 3px solid var(--ink);
+  position: relative;
+  padding: clamp(1.5rem, 2.8vw, 2.25rem);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--paper-raised) 78%, transparent),
+    color-mix(in srgb, var(--paper) 70%, transparent)
+  );
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.04) inset,
+    0 30px 60px -30px rgb(0 0 0 / 0.6);
+}
+
+/* Acento no topo: um traço curto no lugar da antiga borda cheia. */
+.project__panel::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: clamp(1.5rem, 2.8vw, 2.25rem);
+  width: 3rem;
+  height: 2px;
+  background: linear-gradient(90deg, var(--warm), var(--cool));
+  border-radius: 2px;
 }
 
 .project__name {
@@ -92,23 +113,25 @@ const detailsOpen = ref(false)
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem);
   font-stretch: 62%;
-  font-weight: 800;
-  line-height: 0.9;
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0.005em;
   text-transform: uppercase;
 }
 
 .project__summary {
-  margin: 0 0 1rem;
-  font-size: 1.25rem;
-  line-height: 1.4;
+  margin: 0 0 1.25rem;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  font-weight: 350;
 }
 
 .project__details {
   margin: 0 0 1.5rem;
   padding: 0 0 0 1.1rem;
   font-size: 0.94rem;
-  line-height: 1.5;
-  color: var(--ink);
+  line-height: 1.55;
+  color: var(--ink-soft);
 }
 
 .project__details li + li {
@@ -124,8 +147,8 @@ const detailsOpen = ref(false)
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
   margin: 0 0 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline);
 }
 
 .project__metrics div {
@@ -144,7 +167,8 @@ const detailsOpen = ref(false)
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--step-2);
-  font-weight: 500;
+  font-weight: 400;
+  color: var(--ink);
   white-space: nowrap;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -178,23 +202,28 @@ const detailsOpen = ref(false)
 }
 
 .project__stack li {
-  padding: 0.15rem 0.5rem;
-  border: 1px solid var(--rule);
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.03);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--graphite);
 }
 
 .project__link {
   font-family: var(--font-mono);
   font-size: var(--step--1);
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--ink);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.3em;
 }
 
 .project__link:hover {
   color: var(--warm);
+  text-decoration-color: currentColor;
 }
 
 .project__fig {
