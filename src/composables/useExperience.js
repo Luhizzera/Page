@@ -11,7 +11,7 @@ import { createScrollController } from '../scroll/ScrollController.js'
  *
  * @param {import('vue').Ref<HTMLCanvasElement|null>} canvasRef
  * @param {import('vue').Ref<HTMLElement[]>} sectionsRef
- * @param {{ states: string[], palette: object, onFrame?: (p: number) => void }} options
+ * @param {{ states: string[], palette: object, onFrame?: (p: number, dwell: number) => void }} options
  */
 export function useExperience(canvasRef, sectionsRef, { states, palette, onFrame }) {
   const webgl = ref(true)
@@ -42,10 +42,10 @@ export function useExperience(canvasRef, sectionsRef, { states, palette, onFrame
 
     scroll = createScrollController(sections, {
       reducedMotion,
-      onProgress: (p) => {
-        experience?.setProgress(p)
+      onProgress: (p, dwell) => {
+        experience?.setProgress(p, dwell)
         // Sem WebGL, o eixo lateral ainda acompanha o scroll.
-        if (!experience) onFrame?.(p)
+        if (!experience) onFrame?.(p, dwell)
       },
     })
 

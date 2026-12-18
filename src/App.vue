@@ -24,7 +24,7 @@ const palette = { cool: token('--cool'), ink: token('--ink'), warm: token('--war
 const { webgl } = useExperience(canvas, sections, {
   states: sceneStates,
   palette,
-  onFrame: (p) => axis.value?.update(p),
+  onFrame: (p, dwell) => axis.value?.update(p, dwell),
 })
 
 const axisLabels = ['Início', ...projects.map((p) => p.name), 'Contato']

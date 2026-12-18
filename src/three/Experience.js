@@ -10,7 +10,11 @@ import {
 } from 'three'
 import { ParticleField, pickCount } from './ParticleField.js'
 import { SHAPES } from './shapes/index.js'
-import { clamp, damp, sampleStates, mixVec3 } from './math.js'
+import { clamp, damp, sampleStates, mixVec3, smoothstep } from './math.js'
+import { dwellOf, orbit } from './choreography.js'
+
+// Giro total da câmera (rad) durante a leitura de uma forma: de -ORBIT/2 a +ORBIT/2.
+const ORBIT = 0.42
 
 export class WebGLUnavailableError extends Error {
   constructor(cause) {
@@ -35,7 +39,7 @@ export class Experience {
    *   states: string[],
    *   palette: { cool: string, ink: string, warm: string },
    *   reducedMotion?: boolean,
-   *   onFrame?: (progress: number) => void,
+   *   onFrame?: (progress: number, dwell: number) => void,
    * }} options
    */
   constructor(canvas, { states, palette, reducedMotion = false, onFrame }) {
@@ -66,7 +70,13 @@ export class Experience {
       throw err
     }
     this.field.ambient = reducedMotion ? 0 : 0.006
-    if (reducedMotion) this.field.turbulence = 0
+    if (reducedMotion) {
+      // Reduced motion: transições em linha reta e câmera sem órbita.
+      // A forma ainda muda com o scroll; só some o movimento "extra".
+      this.field.turbulence = 0
+      this.field.swirl = 0
+    }
+    this.orbitAmount = reducedMotion ? 0 : ORBIT
     this.scene.add(this.field.points)
 
     // Obstáculo do escoamento: wireframe de icosaedro (malha triangulada).
@@ -80,10 +90,14 @@ export class Experience {
     this.cameraPositions = states.map((s) => SHAPES[s].camera.position)
     this.cameraTargets = states.map((s) => SHAPES[s].camera.target)
     this.lookTarget = new Vector3()
+    this.orbitA = [0, 0, 0]
+    this.orbitB = [0, 0, 0]
 
     // Estado do loop
     this.targetProgress = 0
     this.progress = 0
+    this.targetDwell = 1 // o hero não tem leitura: começa "lido"
+    this.dwell = 1
     this.pointer = { x: 0, y: 0, sx: 0, sy: 0 }
     this.elapsed = 0
     this.lastTime = 0
@@ -114,9 +128,20 @@ export class Experience {
     this.resize()
   }
 
-  /** Progresso-alvo vindo do scroll (0..states.length-1). */
-  setProgress(p) {
+  /**
+   * Alvos vindos do scroll.
+   * @param {number} p transições, 0..states.length-1
+   * @param {number} [dwell] soma das leituras, 1..states.length (ver choreography.dwellOf)
+   */
+  setProgress(p, dwell = this.targetDwell) {
     this.targetProgress = clamp(p, 0, this.states.length - 1)
+    this.targetDwell = clamp(dwell, 0, this.states.length)
+  }
+
+  /** Giro da câmera do estado k: varre de -ORBIT/2 a +ORBIT/2 durante a leitura. */
+  yawOf(k) {
+    if (k === 0) return 0 // hero: enquadramento fixo, sem leitura
+    return (dwellOf(this.dwell, k) - 0.5) * this.orbitAmount
   }
 
   /**
@@ -151,7 +176,15 @@ export class Experience {
 
   applyCamera() {
     const p = this.progress
-    const position = sampleStates(this.cameraPositions, p, mixVec3)
+    // Órbita: cada estado gira em torno do próprio alvo conforme a leitura;
+    // na transição a câmera interpola entre as duas posições já giradas.
+    // Como a leitura de k termina em +ORBIT/2 e a de k+1 começa em -ORBIT/2,
+    // e nenhuma das duas muda durante a transição, não há salto.
+    const last = this.states.length - 1
+    const k = Math.min(Math.floor(clamp(p, 0, last)), last - 1)
+    const a = orbit(this.orbitA, this.cameraPositions[k], this.cameraTargets[k], this.yawOf(k))
+    const b = orbit(this.orbitB, this.cameraPositions[k + 1], this.cameraTargets[k + 1], this.yawOf(k + 1))
+    const position = mixVec3(a, b, smoothstep(clamp(p - k, 0, 1)))
     const target = sampleStates(this.cameraTargets, p, mixVec3)
     // Tela estreita (retrato): a câmera recua ao longo da mesma direção,
     // senão figuras largas como o escoamento ficam cortadas nas laterais.
@@ -190,11 +223,16 @@ export class Experience {
 
     this.progress = damp(this.progress, this.targetProgress, this.reducedMotion ? 30 : 4.5, dt)
     if (Math.abs(this.progress - this.targetProgress) < 1e-4) this.progress = this.targetProgress
+    this.dwell = damp(this.dwell, this.targetDwell, this.reducedMotion ? 30 : 4.5, dt)
+    if (Math.abs(this.dwell - this.targetDwell) < 1e-4) this.dwell = this.targetDwell
     this.pointer.sx = damp(this.pointer.sx, this.pointer.x, 3, dt)
     this.pointer.sy = damp(this.pointer.sy, this.pointer.y, 3, dt)
     if (!this.reducedMotion) this.elapsed += dt
 
     this.field.progress = this.progress
+    // Estado em repouso (o mais próximo): é o dele a frente de leitura.
+    const resting = Math.round(this.progress)
+    this.field.setDwell(resting, dwellOf(this.dwell, resting))
     this.field.time = this.elapsed
 
     // A esfera só aparece perto do estado "flow".
@@ -208,7 +246,7 @@ export class Experience {
 
     this.applyCamera()
     this.renderer.render(this.scene, this.camera)
-    this.onFrame?.(this.progress)
+    this.onFrame?.(this.progress, this.dwell)
     this.raf = requestAnimationFrame(this.tick)
   }
 

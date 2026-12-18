@@ -1,10 +1,14 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { formatTime } from '../scroll/progress.js'
+import { axisPosition } from '../three/choreography.js'
 
 /**
  * Eixo "t" à esquerda: o scroll é o tempo da simulação.
  * Cada marca é um estado da cena; clicar nela leva até a seção.
+ * Os pontos menores são os nós entre elas: fim da leitura (a forma começa a
+ * se soltar) e meio da transição (fluxo). O marcador anda em todos os
+ * trechos, então o eixo também mostra o tempo de leitura de cada forma.
  *
  * Atualizado a ~60 fps: por isso `update()` escreve direto no DOM em vez de
  * usar estado reativo. Reatividade aqui faria o Vue reconciliar o
@@ -15,17 +19,30 @@ const props = defineProps({
 })
 const emit = defineEmits(['jump'])
 
+const SHARE = 0.4 // fração de cada trecho dedicada à leitura (ver axisPosition)
+const knots = computed(() => {
+  const last = props.labels.length - 1
+  const out = []
+  for (let k = 0; k < last; k++) {
+    const start = k === 0 ? 0 : SHARE // o hero não tem leitura
+    if (k > 0) out.push(k + start) // nó: começa a soltar
+    out.push(k + start + (1 - start) * 0.5) // nó: meio do fluxo
+  }
+  return out.map((v) => (v / last) * 100)
+})
+
 const marker = ref(null)
 const readout = ref(null)
 const bar = ref(null)
 let lastText = ''
 
-function update(progress) {
+function update(progress, dwell = 1) {
   const max = props.labels.length - 1
-  const f = max > 0 ? progress / max : 0
+  const a = axisPosition(progress, dwell, max, SHARE)
+  const f = max > 0 ? a / max : 0
   if (marker.value) marker.value.style.transform = `translateY(${(f * 100).toFixed(3)}cqh)`
   if (bar.value) bar.value.style.transform = `scaleX(${f.toFixed(4)})`
-  const text = formatTime(progress, max)
+  const text = formatTime(a, max)
   if (text !== lastText && readout.value) {
     readout.value.textContent = text // só toca no texto quando ele muda
     lastText = text
@@ -40,6 +57,7 @@ defineExpose({ update })
     <p class="axis__readout" aria-hidden="true"><span class="axis__t">t</span> = <span ref="readout">0.00</span></p>
     <div class="axis__track">
       <span ref="marker" class="axis__marker" aria-hidden="true"></span>
+      <span v-for="top in knots" :key="top" class="axis__knot" :style="{ top: `${top}%` }" aria-hidden="true"></span>
       <ol class="axis__ticks">
         <li v-for="(label, i) in labels" :key="label" :style="{ top: `${(i / (labels.length - 1)) * 100}%` }">
           <button type="button" class="axis__tick" @click="emit('jump', i)">
@@ -96,6 +114,17 @@ defineExpose({ update })
   background: var(--warm);
   box-shadow: 0 0 0 3px rgb(255 74 92 / 0.18), 0 0 12px rgb(255 74 92 / 0.55);
   will-change: transform;
+}
+
+.axis__knot {
+  position: absolute;
+  left: -2px;
+  width: 3px;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 50%;
+  background: var(--graphite);
+  opacity: 0.7;
 }
 
 .axis__ticks {
