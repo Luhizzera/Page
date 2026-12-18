@@ -1,8 +1,9 @@
 <script setup>
 /**
- * Um projeto = uma seção alta (≈190vh) com um quadro "sticky" de 100vh.
- * A primeira parte da altura faz a transição da cena; o resto deixa a
- * forma parada enquanto a pessoa lê. Componente só de apresentação:
+ * Um projeto = uma seção alta (≈190vh). A primeira parte da altura faz a
+ * transição da cena; o resto deixa a forma parada enquanto a pessoa lê.
+ * Desktop: quadro "sticky" de 100vh, com painel à esquerda e figura à direita.
+ * Mobile: quadro em fluxo normal, com uma janela livre no topo para a figura. Componente só de apresentação:
  * recebe o registro pronto de data/projects.js e não busca nada.
  */
 import { ref } from 'vue'
@@ -249,10 +250,13 @@ const detailsOpen = ref(false)
 }
 
 .project__fig {
-  justify-self: end;
-  max-width: 26rem;
+  /* Na coluna do painel, embaixo dele. A figura é deslocada para a direita
+     (Experience.shiftFor) e pode chegar até o canto inferior direito; à
+     esquerda ela nunca chega, então a legenda não se sobrepõe a ela. */
+  justify-self: start;
+  max-width: var(--panel-w);
   margin: 0;
-  text-align: right;
+  padding-top: 0.75rem;
   text-transform: none;
   letter-spacing: 0.01em;
 }
@@ -415,12 +419,25 @@ const detailsOpen = ref(false)
 }
 
 @media (max-width: 959px) {
+  /* Sem sticky no mobile. Com o quadro preso numa tela, um painel mais alto
+     que ~55% dela (o destaque, com selo, demo e nota) cobria a figura
+     inteira. Em fluxo normal: os primeiros 46svh ficam livres para a figura
+     (a cena sobe 24% via shiftFor), a legenda fica logo abaixo dela e o
+     painel rola por cima depois, seja qual for a altura dele. */
   .project__frame {
+    position: relative;
+    min-height: 0;
+    grid-template-rows: auto auto;
+    align-content: start;
+    padding-top: 46svh;
     padding-left: var(--gutter);
   }
-  /* Painel embaixo, figura visível em cima. */
   .project__panel {
-    align-self: end;
+    align-self: start;
+  }
+  .project__fig {
+    order: -1;
+    padding: 0 0 0.75rem;
   }
   .project__toggle {
     display: block;
@@ -440,10 +457,6 @@ const detailsOpen = ref(false)
   }
   .project__summary {
     font-size: 1.0625rem;
-  }
-  .project__fig {
-    justify-self: start;
-    text-align: left;
   }
   /* No celular a figura 3D precisa do espaço de cima; a demo continua a um
      toque, pelo botão "Abrir a demo". */

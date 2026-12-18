@@ -122,13 +122,17 @@ export class Experience {
   /**
    * Deslocamento do centro óptico por estado, em fração da tela: [x, y].
    * Desktop: texto à esquerda, então a figura vai para a direita.
-   * Mobile: painel embaixo, então a figura sobe.
+   * Mobile: figura centrada; o painel rola por cima dela (sem deslocamento).
    * setViewOffset desloca a janela de projeção, não a cena: a perspectiva
    * continua centrada no objeto, sem distorção.
    */
   shiftFor(width) {
     const last = this.states.length - 1
-    if (width < 960) return this.states.map((s, i) => (i === 0 || i === last ? [0, 0] : [0, 0.24]))
+    // Mobile: figura centrada. O painel não é sticky no mobile; ele rola por
+    // cima da figura depois de uma janela livre de 46svh. No fim da transição
+    // (topo da seção a 30% da tela) essa janela vai de 30% a 76%, e o centro
+    // da figura (50%) cai dentro dela. Ver ProjectSection.vue.
+    if (width < 960) return this.states.map(() => [0, 0])
     return this.states.map((s, i) => (i === last ? [0, 0] : [0.17, 0]))
   }
 
