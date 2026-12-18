@@ -9,7 +9,8 @@ import {
 import vertexSrc from './shaders/particles.vert.glsl?raw'
 import fragmentSrc from './shaders/particles.frag.glsl?raw'
 import noiseSrc from './shaders/noise.glsl?raw'
-import { buildShapes } from './shapes/index.js'
+import { buildShapes, SHAPES } from './shapes/index.js'
+import { computeOrder } from './choreography.js'
 import { createRng } from './shapes/random.js'
 
 export const MAX_STATES = 7 // = quantidade de atributos aS* no vertex shader
@@ -53,6 +54,19 @@ export class ParticleField {
     geometry.setAttribute('position', new BufferAttribute(position, 3))
     shapes.forEach((data, i) => geometry.setAttribute(`aS${i}`, new BufferAttribute(data, 4)))
 
+    // Ordem de saída/chegada por estado, empacotada em 2 vec4 (aO0 = estados
+    // 0–3, aO1 = 4–6). Um float por estado em atributos separados gastaria 7
+    // dos 16 slots de atributo que o WebGL garante; empacotado, gasta 2.
+    const o0 = new Float32Array(count * 4)
+    const o1 = new Float32Array(count * 4)
+    shapes.forEach((data, k) => {
+      const order = computeOrder(data, SHAPES[states[k]].order)
+      const [dst, c] = k < 4 ? [o0, k] : [o1, k - 4]
+      for (let i = 0; i < count; i++) dst[i * 4 + c] = order[i]
+    })
+    geometry.setAttribute('aO0', new BufferAttribute(o0, 4))
+    geometry.setAttribute('aO1', new BufferAttribute(o1, 4))
+
     const rng = createRng(0xa11ce)
     const random = new Float32Array(count)
     for (let i = 0; i < count; i++) random[i] = rng()
@@ -68,6 +82,9 @@ export class ParticleField {
         uPixelRatio: { value: 1 },
         uTurbulence: { value: 0.4 },
         uAmbient: { value: 0.006 },
+        uSwirl: { value: 0.5 },
+        uDwell: { value: 0 },
+        uDwellState: { value: 0 },
         uCool: { value: new Color(palette.cool) },
         uInk: { value: new Color(palette.ink) },
         uWarm: { value: new Color(palette.warm) },
@@ -88,6 +105,12 @@ export class ParticleField {
   set pixelRatio(v) { this.material.uniforms.uPixelRatio.value = v }
   set ambient(v) { this.material.uniforms.uAmbient.value = v }
   set turbulence(v) { this.material.uniforms.uTurbulence.value = v }
+  set swirl(v) { this.material.uniforms.uSwirl.value = v }
+  /** Leitura (0..1) do estado `state`: move a frente de varredura. */
+  setDwell(state, v) {
+    this.material.uniforms.uDwellState.value = state
+    this.material.uniforms.uDwell.value = v
+  }
 
   dispose() {
     this.geometry.dispose()
